@@ -6,9 +6,10 @@ interface EmployeeTableProps {
     employees: Employee[]
     onEdit: (employee: Employee) => void
     onDelete: (id: string) => void
+    isAdmin: boolean
 }
 
-export default function EmployeeTable({ employees, onEdit, onDelete }: EmployeeTableProps) {
+export default function EmployeeTable({ employees, onEdit, onDelete, isAdmin }: EmployeeTableProps) {
     if (employees.length === 0) {
         return <Text fontSize='0.875rem' color='fg.muted' py='2rem' textAlign='center'>No employees found.</Text>
     }
@@ -18,7 +19,9 @@ export default function EmployeeTable({ employees, onEdit, onDelete }: EmployeeT
             <Table.Root size={{ base: 'sm', md: 'md' }} interactive>
                 <Table.Header bg='bg.subtle'>
                     <Table.Row>
-                        {EMPLOYEE_FIELDS.map((col) => (
+                        {EMPLOYEE_FIELDS.filter(
+                            (col) => isAdmin || !['email', 'phone'].includes(col.key)
+                            ).map((col) => (
                             <Table.ColumnHeader key={col.key} whiteSpace='nowrap' fontSize='0.8125rem'>{col.label}</Table.ColumnHeader>
                         ))}
                         <Table.ColumnHeader textAlign='right' whiteSpace='nowrap' fontSize='0.8125rem'>Actions</Table.ColumnHeader>
@@ -27,7 +30,9 @@ export default function EmployeeTable({ employees, onEdit, onDelete }: EmployeeT
                 <Table.Body>
                     {employees.map((emp) => (
                         <Table.Row key={emp.id}>
-                            {EMPLOYEE_FIELDS.map((col) => (
+                            {EMPLOYEE_FIELDS.filter(
+                                (col) => isAdmin || !['email', 'phone'].includes(col.key)
+                                ).map((col) => (
                                 <Table.Cell key={col.key} whiteSpace='nowrap' fontSize='0.875rem'>{emp[col.key] || '—'}</Table.Cell>
                             ))}
                             <Table.Cell textAlign='right' whiteSpace='nowrap'>

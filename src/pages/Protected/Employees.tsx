@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { useOutletContext } from 'react-router-dom'
 import { Button, HStack, Heading, Stack } from '@chakra-ui/react'
 import { LuPlus } from 'react-icons/lu'
 import EmployeeFormDialog from '@/components/dialogs/EmployeeFormDialog'
@@ -7,7 +8,8 @@ import { useEmployees } from '@/hooks/useEmployees'
 import type { Employee, EmployeeFormValues } from '@/types/employee'
 
 export default function Employees() {
-    const { employees, addEmployee, updateEmployee, deleteEmployee } = useEmployees()
+    const { isAdmin } = useOutletContext<{ isAdmin: boolean }>()
+    const { employees, addEmployee, updateEmployee, deleteEmployee } = useEmployees(isAdmin)
     const [dialogOpen, setDialogOpen] = useState(false)
     const [selected, setSelected] = useState<Employee | null>(null)
 
@@ -33,7 +35,12 @@ export default function Employees() {
                 <Button size={{ base: 'xs', md: 'sm' }} onClick={handleAddClick}><LuPlus /> Add Employee</Button>
             </HStack>
 
-            <EmployeeTable employees={employees} onEdit={handleEditClick} onDelete={deleteEmployee} />
+            <EmployeeTable
+                employees={employees}
+                onEdit={handleEditClick}
+                onDelete={deleteEmployee}
+                isAdmin={isAdmin}
+            />
 
             {dialogOpen && <EmployeeFormDialog key={selected?.id ?? 'new'} open={dialogOpen} employee={selected} onClose={() => setDialogOpen(false)} onSubmit={handleSubmit} />}
         </Stack>
